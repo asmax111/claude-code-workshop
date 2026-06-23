@@ -1,8 +1,7 @@
 <template>
-  <div class="inventory">
+  <div class="content-container">
     <div class="page-header">
-      <h2>{{ t('inventory.title') }}</h2>
-      <p>{{ t('inventory.description') }}</p>
+      <h1>{{ t('inventory.title') }}</h1>
     </div>
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
@@ -225,33 +224,46 @@ export default {
 </script>
 
 <style scoped>
+.content-container {
+  padding: var(--space-xl);
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
 .page-header {
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-xl);
 }
 
-.page-header h2 {
-  margin-bottom: 0.25rem;
+.page-header h1 {
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.025em;
 }
 
-.page-header p {
-  color: #64748b;
-  font-size: 0.875rem;
+.card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  margin-bottom: var(--space-lg);
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1.5rem;
-  padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid #e2e8f0;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .card-title {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #0f172a;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--text-primary);
   margin: 0;
+  letter-spacing: -0.025em;
 }
 
 .search-box {
@@ -263,53 +275,53 @@ export default {
 
 .search-icon {
   position: absolute;
-  left: 0.75rem;
+  left: var(--space-sm);
   width: 18px;
   height: 18px;
-  color: #94a3b8;
+  color: var(--text-tertiary);
   pointer-events: none;
 }
 
 .search-input {
   width: 100%;
-  padding: 0.5rem 2.5rem 0.5rem 2.5rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-size: 0.875rem;
-  color: #0f172a;
-  background: #f8fafc;
-  transition: all 0.2s;
+  padding: var(--space-sm) var(--space-xl) var(--space-sm) var(--space-xl);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  transition: all 0.2s ease;
 }
 
 .search-input:focus {
   outline: none;
-  border-color: #3b82f6;
-  background: white;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: var(--accent-primary);
+  background: var(--bg-primary);
+  box-shadow: 0 0 0 3px var(--accent-light);
 }
 
 .search-input::placeholder {
-  color: #94a3b8;
+  color: var(--text-tertiary);
 }
 
 .clear-search {
   position: absolute;
-  right: 0.5rem;
+  right: var(--space-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.25rem;
+  padding: var(--space-xs);
   background: transparent;
   border: none;
-  border-radius: 4px;
-  color: #94a3b8;
+  border-radius: var(--radius-sm);
+  color: var(--text-tertiary);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.2s ease;
 }
 
 .clear-search:hover {
-  background: #e2e8f0;
-  color: #64748b;
+  background: var(--bg-hover);
+  color: var(--text-secondary);
 }
 
 .clear-search svg {
@@ -317,15 +329,25 @@ export default {
   height: 18px;
 }
 
-.loading,
-.error {
-  padding: 2rem;
+.table-container {
+  overflow-x: auto;
+}
+
+.loading {
+  padding: var(--space-3xl);
   text-align: center;
-  color: #64748b;
+  color: var(--text-secondary);
+  font-size: var(--text-base);
 }
 
 .error {
-  color: #ef4444;
+  background: var(--error-light);
+  border: 1px solid var(--error);
+  color: var(--error-dark);
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  margin: var(--space-md) 0;
+  font-size: var(--text-base);
 }
 
 .clickable-row {
@@ -334,6 +356,6 @@ export default {
 }
 
 .clickable-row:hover {
-  background: #eff6ff !important;
+  background: var(--bg-hover) !important;
 }
 </style>
