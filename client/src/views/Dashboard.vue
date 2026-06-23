@@ -48,10 +48,10 @@
             <div class="kpi-header">
               <span class="kpi-label">{{ t(selectedPeriod === 'all' ? 'dashboard.kpi.revenueYTD' : 'dashboard.kpi.revenueMTD') }}</span>
             </div>
-            <div class="kpi-value">{{ formatCurrency(Math.round(summary.total_orders_value), selectedCurrency) }}</div>
-            <div class="kpi-goal">{{ t('dashboard.kpi.goal') }}: {{ formatCurrency(revenueGoal, selectedCurrency) }} ({{ summary.total_orders_value > revenueGoal ? '+' : '' }}{{ ((summary.total_orders_value / revenueGoal - 1) * 100).toFixed(1) }}%)</div>
+            <div class="kpi-value">{{ formatCurrency(Math.round(safeOrdersValue), selectedCurrency) }}</div>
+            <div class="kpi-goal">{{ t('dashboard.kpi.goal') }}: {{ formatCurrency(revenueGoal, selectedCurrency) }} ({{ safeOrdersValue > revenueGoal ? '+' : '' }}{{ ((safeOrdersValue / revenueGoal - 1) * 100).toFixed(1) }}%)</div>
             <div class="kpi-progress-bar">
-              <div class="kpi-progress" :style="{ width: Math.min((summary.total_orders_value / revenueGoal * 100), 100) + '%' }"></div>
+              <div class="kpi-progress" :style="{ width: Math.min((safeOrdersValue / revenueGoal * 100), 100) + '%' }"></div>
             </div>
           </div>
 
@@ -338,6 +338,11 @@ export default {
       return monthlyGoal // $800,000 for a single month
     })
 
+    // Safe accessor for summary values
+    const safeOrdersValue = computed(() => {
+      return summary.value?.total_orders_value || 0
+    })
+
     const revenueGoalDisplay = computed(() => {
       if (revenueGoal.value >= 1000000) {
         return `$${(revenueGoal.value / 1000000).toFixed(1)}M`
@@ -386,9 +391,9 @@ export default {
       return {
         totalOrders,
         totalValue,
-        avgOrderValue,
-        onTimeRate,
-        avgFulfillmentDays
+        avgOrderValue: isNaN(avgOrderValue) ? 0 : avgOrderValue,
+        onTimeRate: isNaN(onTimeRate) ? 0 : onTimeRate,
+        avgFulfillmentDays: isNaN(avgFulfillmentDays) ? 0 : avgFulfillmentDays
       }
     })
 
@@ -436,7 +441,9 @@ export default {
 
     const maxCategoryValue = computed(() => {
       if (categoryData.value.length === 0) return 1
-      return Math.max(...categoryData.value.map(c => c.value))
+      const values = categoryData.value.map(c => c.value || 0).filter(v => !isNaN(v))
+      if (values.length === 0) return 1
+      return Math.max(...values)
     })
 
     const orderTrendData = computed(() => {
@@ -454,11 +461,13 @@ export default {
         allOrders.value.forEach(order => {
           if (order && order.order_date) {
             const date = new Date(order.order_date)
-            const monthIndex = date.getMonth()
-            // Check if monthIndex is valid (0-11)
-            if (!isNaN(monthIndex) && monthIndex >= 0 && monthIndex <= 11) {
-              const monthName = monthNames[monthIndex]
-              monthMap[monthName].orders++
+            // Validate date before accessing methods
+            if (!isNaN(date.getTime())) {
+              const monthIndex = date.getMonth()
+              if (monthIndex >= 0 && monthIndex <= 11) {
+                const monthName = monthNames[monthIndex]
+                monthMap[monthName].orders++
+              }
             }
           }
         })
@@ -504,7 +513,9 @@ export default {
                 unitsOrdered: 0,
                 revenue: 0,
                 stockLevel: invItem ? (invItem.quantity_on_hand > invItem.reorder_point ? 'In Stock' : 'Low Stock') : 'Unknown',
-                firstOrderDate: order.order_date
+                firstOrderDate: order.order_date,
+                quantityOnHand: invItem?.quantity_on_hand || 0,
+                reorderPoint: invItem?.reorder_point || 0
               }
             } else {
               // Update to EARLIEST order date (to show January at top when selecting All Months)
@@ -571,6 +582,7 @@ export default {
     }
 
     const calculatePercentage = (value, goal) => {
+      if (!goal || goal === 0) return '0.00'
       return ((value / goal) * 100).toFixed(2)
     }
 
@@ -680,6 +692,7 @@ export default {
       formatDate,
       revenueGoal,
       revenueGoalDisplay,
+      safeOrdersValue,
       showProductModal,
       selectedProduct,
       showProductDetail,
